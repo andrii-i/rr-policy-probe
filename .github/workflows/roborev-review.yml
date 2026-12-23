@@ -1,0 +1,41 @@
+# Automated roborev PR review: the triggers, the concurrency group and the
+# token permissions for this repo. The review runs in the reusable workflow
+# roborev-review-job.yml, which consumer repos call from the same entry file.
+#
+# Triggered on pull_request_target so it runs with base-repo credentials even
+# for fork PRs (a plain pull_request workflow gets no OIDC token from a fork).
+# The review fires per PR revision, in parallel with CI, regardless of CI result.
+
+name: roborev review
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, synchronize]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "PR number to review"
+        required: true
+        type: string
+      smoke:
+        description: "Smoke test only: verify the OIDC to Bedrock chain, skip review"
+        type: boolean
+        default: false
+
+# One review per PR; a new push cancels the in-flight review for that PR.
+concurrency:
+  group: roborev-review-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+  id-token: write
+
+jobs:
+  review:
+    uses: andrii-i/jupyter-deploy/.github/workflows/roborev-review-job.yml@reusable-review-workflow
+    with:
+      pr: ${{ inputs.pr || '' }}
+      smoke: ${{ inputs.smoke || false }}
