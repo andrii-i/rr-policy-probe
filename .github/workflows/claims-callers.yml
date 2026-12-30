@@ -1,0 +1,16 @@
+# Calls the same file three ways, to see how each shows up on the token.
+name: call a workflow by commit, by tag and by path
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+
+jobs:
+  by-commit:
+    uses: andrii-i/rr-policy-probe/.github/workflows/claims.yml@8984cd1c2c112650729ee3aba0e50f46875cad33
+  by-tag:
+    uses: andrii-i/rr-policy-probe/.github/workflows/claims.yml@v0
+  by-path:
+    uses: ./.github/workflows/claims.yml
