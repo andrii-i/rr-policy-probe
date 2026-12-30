@@ -1,0 +1,17 @@
+# Starts the trusted workflow. Started from main, the job gets the role. Started
+# from another branch, AWS refuses it: the role trusts the file on main only.
+name: entry calls the trusted workflow
+run-name: entry on ${{ github.ref_name }} calls the trusted workflow
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+
+jobs:
+  call:
+    uses: ./.github/workflows/sts-trusted.yml
+    secrets:
+      ROLE_ARN: ${{ secrets.PROBE_ROLE_ARN }}
+      ACCOUNT_ID: ${{ secrets.PROBE_ACCOUNT_ID }}
